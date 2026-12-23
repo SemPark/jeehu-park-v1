@@ -142,13 +142,15 @@ h1 .detail-key { display: inline-block; padding-bottom: .2em; margin-bottom: -.2
   letter-spacing: -.03em;
   text-wrap: balance;
 }
-.detail-section > .detail-quote { margin-top: clamp(40px, 6vw, 88px); font-size: clamp(32px, 5vw, 72px); line-height: 1.06; }
+.detail-section > .detail-quote { margin-top: clamp(40px, 6vw, 88px); font-size: clamp(32px, 4.7vw, 68px); line-height: 1.06; }
 .detail-text > .detail-quote { font-size: clamp(25px, 2.5vw, 36px); font-weight: 630; line-height: 1.14; }
 .detail-statement { display: grid; gap: 22px; }
 .detail-statement.detail-center > h2 { font-size: clamp(26px, 2.8vw, 40px); }
 .detail-statement > * { margin: 0; }
 .detail-statement > p { font-size: clamp(18px, 1.7vw, 23px); }
 .detail-statement > .detail-quote { font-size: clamp(38px, 6.4vw, 92px); line-height: 1.02; }
+
+:is(.detail-section, .detail-more, .detail-card) :is(p, figcaption, blockquote:not(.detail-quote)) { text-wrap: pretty; }
 
 /* Photo groups */
 .detail-pair, .detail-tiles, .detail-mosaic, .detail-row { display: grid; gap: clamp(16px, 2.2vw, 28px); }
@@ -201,7 +203,7 @@ h1 .detail-key { display: inline-block; padding-bottom: .2em; margin-bottom: -.2
 #dorm-prefect .detail-media { --media-ratio: 30 / 17; }
 #dorm-prefect .detail-side .detail-media { --media-ratio: 4 / 3; }
 /* The prefect film has a thin dark edge baked in. */
-#dorm-prefect video { clip-path: inset(6px round 24px); }
+#dorm-prefect video { width: calc(100% + 12px); max-width: none; margin: -6px; clip-path: inset(6px round 24px); }
 #learning-cello .detail-media { --media-ratio: 4 / 3; }
 #learning-cello .detail-media img { object-position: 78% 50%; }
 .detail-logo > .detail-media { --media-ratio: 1; }
@@ -247,7 +249,9 @@ h1 .detail-key { display: inline-block; padding-bottom: .2em; margin-bottom: -.2
 .detail-side { display: grid; gap: clamp(28px, 6vw, 96px); align-items: center; }
 .detail-side > * { margin: 0; min-width: 0; }
 .detail-side > .detail-media { width: 100%; justify-self: center; }
-#from-racing-to-research > .detail-media { --media-ratio: 416 / 720; max-width: 370px; }
+/* The ratio trims the cut-off mail banner at the top of the recording. */
+#from-racing-to-research > .detail-media { --media-ratio: 416 / 692; max-width: 370px; }
+#from-racing-to-research video { object-position: bottom; }
 #skiing-proficiency > .detail-media { --media-ratio: 4 / 5; max-width: 480px; }
 
 @media (min-width: 620px) {
@@ -278,10 +282,13 @@ h1 .detail-key { display: inline-block; padding-bottom: .2em; margin-bottom: -.2
   .detail-mosaic > .detail-media:first-child { grid-row: span 2; display: grid; grid-template-rows: 1fr auto; }
   .detail-mosaic > .detail-media:first-child :is(.detail-zoom, img) { height: 100%; min-height: 0; aspect-ratio: auto; }
   .detail-side { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #from-racing-to-research { grid-template-columns: minmax(0, 1fr) minmax(0, 370px); }
+  #skiing-proficiency > .detail-media { max-width: none; }
   .detail-side--media-first > .detail-media { order: -1; }
   .detail-side--wide { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: clamp(28px, 4.4vw, 68px); }
-  .detail-panel { display: grid; grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr); gap: 30px clamp(28px, 6vw, 96px); }
-  .detail-panel .detail-timeline { margin-top: -12px; }
+  .detail-panel .detail-timeline { margin-top: 14px; }
+  .detail-panel .detail-timeline li { grid-template-columns: minmax(150px, .5fr) minmax(0, 1fr) minmax(0, 1fr); align-items: center; }
+  .detail-panel .detail-concert-art { grid-column: 3; margin-block: 4px; }
   .detail-panel .detail-timeline li { grid-template-columns: 9.5em minmax(0, 1fr); }
 }
 
