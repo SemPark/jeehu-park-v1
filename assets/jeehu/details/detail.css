@@ -348,3 +348,17 @@ h1 .detail-key { display: inline-block; padding-bottom: .2em; margin-bottom: -.2
 @media (max-width: 465px) {
   .detail-timeline li { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Concert posters: rows on phones, one line of five on wider screens. */
+.detail-posters{display:grid;gap:18px;margin-top:22px;padding:0;list-style:none}
+.detail-posters figure{display:grid;grid-template-columns:clamp(76px,26vw,104px) minmax(0,1fr);gap:clamp(12px,4vw,18px);align-items:center}
+.detail-posters figure img{height:auto;aspect-ratio:auto;object-fit:contain;object-position:50% 100%;padding:0;border-radius:0;background:none}
+.detail-posters figcaption{margin:0;color:var(--detail-accent)}
+.detail-posters figcaption strong{display:block;font-weight:620;color:var(--ink)}
+.detail-posters time{white-space:nowrap}
+@media(min-width:761px){
+  .detail-posters{grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(12px,1.8vw,24px);margin-top:28px}
+  .detail-posters figure{display:block}
+  .detail-posters figure img{aspect-ratio:640/828}
+  .detail-posters figcaption{margin-top:12px;font-size:clamp(12.5px,1.15vw,15px)}
+}

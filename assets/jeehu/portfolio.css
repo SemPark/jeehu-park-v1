@@ -932,6 +932,8 @@ button:active{transform:scale(.96)}
 .contact-text h1{font-size:15px;line-height:1.4;letter-spacing:0;color:#b4470a}
 .contact-text p{margin-top:12px;font-size:clamp(22px,2.1vw,28px);line-height:1.45;text-wrap:pretty}
 .contact-link[href]{color:var(--muted);text-decoration:underline}
+.contact-address{display:inline-block;margin-top:20px;padding-block:8px;font-size:16px;color:var(--muted);text-decoration:none}
+.contact-address:hover{text-decoration:underline}
 .contact-card img{height:100%;min-height:0;object-fit:cover;border-radius:0}
 @media(max-width:760px){
  .contact-card{grid-template-columns:100%;min-height:0}
@@ -939,6 +941,7 @@ button:active{transform:scale(.96)}
  .nav .bio{margin-top:10px}
 }
 @media(prefers-reduced-motion:no-preference){
- .contact-text h1,.contact-text p{animation:enter-rise var(--rise) var(--ease) both,enter-fade var(--fade) var(--ease) both}
+ .contact-text h1,.contact-text p,.contact-address{animation:enter-rise var(--rise) var(--ease) both,enter-fade var(--fade) var(--ease) both}
  .contact-text p{animation-delay:var(--step)}
+ .contact-address{animation-delay:calc(var(--step)*2)}
 }
