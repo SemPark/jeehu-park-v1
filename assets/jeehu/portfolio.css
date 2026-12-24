@@ -922,3 +922,23 @@ button:active{transform:scale(.96)}
 @media (min-width: 761px) { .gallery .activity-grid { --card: min(44vw, 560px); } }
 @media (max-width: 540px) { .gallery .activity-grid a { aspect-ratio: 1.02; } }
 .keep { white-space: nowrap; }
+
+/* Contact page */
+.nav .bio[aria-current]{color:#fff}
+.contact{background:var(--wash)}
+.contact main{padding-block:clamp(24px,4vw,48px) clamp(48px,7vw,96px)}
+.contact-card{display:grid;grid-template-columns:1fr 1fr;max-width:1024px;margin:auto;min-height:min(683px,54vw,calc(100svh - 110px));overflow:hidden;border-radius:22px;background:#fff;box-shadow:0 2px 14px rgb(29 29 31 / 8%)}
+.contact-text{align-self:center;padding:clamp(28px,4.7vw,48px)}
+.contact-text h1{font-size:15px;line-height:1.4;letter-spacing:0;color:#b4470a}
+.contact-text p{margin-top:12px;font-size:clamp(22px,2.1vw,28px);line-height:1.45;text-wrap:pretty}
+.contact-link[href]{color:var(--muted);text-decoration:underline}
+.contact-card img{height:100%;min-height:0;object-fit:cover;border-radius:0}
+@media(max-width:760px){
+ .contact-card{grid-template-columns:100%;min-height:0}
+ .contact-card img{height:auto;aspect-ratio:1}
+ .nav .bio{margin-top:10px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .contact-text h1,.contact-text p{animation:enter-rise var(--rise) var(--ease) both,enter-fade var(--fade) var(--ease) both}
+ .contact-text p{animation-delay:var(--step)}
+}
