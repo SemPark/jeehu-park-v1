@@ -392,9 +392,8 @@ button:active{transform:scale(.96)}
   margin-top: 20px;
 }
 
-.profile-copy .profile-statement {
-  border-top: 1px solid #d9d3dc;
-  padding-top: 24px;
+.school-statement {
+  margin: 24px 0 0;
   max-width: 36ch;
   color: var(--ink);
   font-size: clamp(20px, 2vw, 28px);
@@ -404,13 +403,31 @@ button:active{transform:scale(.96)}
   text-wrap: pretty;
 }
 
-.profile-statement span {
+.school-statement span {
   color: #a12950;
 }
 
-.profile-copy .text-link {
-  margin-top: 12px;
+.journey-link {
+  display: inline-flex;
+  align-items: center;
+  gap: .55em;
+  min-height: 44px;
+  margin-top: 8px;
+  color: #a12950;
   font-size: 15px;
+  font-weight: 620;
+  text-decoration: none;
+}
+
+.journey-link::after,
+.life-link-end::after {
+  content: "";
+  flex: 0 0 auto;
+  width: .38em;
+  height: .38em;
+  border-block-start: 1.5px solid currentColor;
+  border-inline-end: 1.5px solid currentColor;
+  transform: rotate(45deg);
 }
 
 @media (max-width: 760px) {
@@ -452,6 +469,7 @@ button:active{transform:scale(.96)}
 }
 
 .life-chapter {
+  position: relative;
   --chapter-accent: #a12650;
   display: grid;
   grid-template-rows: auto 1fr;
@@ -515,16 +533,45 @@ button:active{transform:scale(.96)}
   line-height: 1.48;
 }
 
-.life-copy a {
-  grid-column: 1 / -1;
-  justify-self: start;
-  color: var(--blue);
-  font-weight: 570;
+.life-link {
+  color: inherit;
   text-decoration: none;
 }
 
-.life-copy a:hover {
-  text-decoration: underline;
+.life-link-end {
+  white-space: nowrap;
+}
+
+.life-link-end::after {
+  display: inline-block;
+  margin-inline-start: .52em;
+  vertical-align: .18em;
+  color: var(--chapter-accent);
+  font-size: .61em;
+}
+
+.life-copy > :is(p, dl) {
+  position: relative;
+  z-index: 2;
+}
+
+.life-link::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border-radius: clamp(18px, 2.3vw, 32px);
+}
+
+.life-link:focus-visible::after {
+  outline: 2px solid var(--chapter-accent);
+  outline-offset: 5px;
+}
+
+@media (hover: hover) {
+  .life-link:hover {
+    color: var(--chapter-accent);
+  }
 }
 
 .life-fact {

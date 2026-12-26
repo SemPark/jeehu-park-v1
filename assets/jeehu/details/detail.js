@@ -1,5 +1,19 @@
 const detailSections = [...document.querySelectorAll('.detail-section[id]')];
-const sectionLinks = [...document.querySelectorAll('.detail-index a')];
+const indexBar = document.querySelector('.detail-index');
+const indexTrack = indexBar.querySelector('.detail-index-track');
+const sectionLinks = [...indexTrack.querySelectorAll('a')];
+
+if (document.body.dataset.story === 'pawprint') {
+  function syncIndexEdges() {
+    const last = indexTrack.scrollWidth - indexTrack.clientWidth;
+    indexBar.classList.toggle('can-scroll-left', indexTrack.scrollLeft > 1);
+    indexBar.classList.toggle('can-scroll-right', indexTrack.scrollLeft < last - 1);
+  }
+  indexTrack.addEventListener('scroll', syncIndexEdges, {passive: true});
+  new ResizeObserver(syncIndexEdges).observe(indexTrack);
+  document.fonts.ready.then(syncIndexEdges);
+  syncIndexEdges();
+}
 let scheduled = false;
 
 function markDetailSection() {
@@ -10,8 +24,9 @@ function markDetailSection() {
     if (section && link.hash === `#${section.id}`) {
       if (link.hasAttribute('aria-current')) continue;
       link.setAttribute('aria-current', 'location');
-      const index = link.parentElement;
-      slideTo(index, link.offsetLeft - (index.clientWidth - link.offsetWidth) / 2, 320, curve(0, 0, .58, 1));
+      if (indexTrack.scrollWidth > indexTrack.clientWidth) {
+        slideTo(indexTrack, link.offsetLeft - (indexTrack.clientWidth - link.offsetWidth) / 2, 320, curve(0, 0, .58, 1));
+      }
     } else link.removeAttribute('aria-current');
   }
 }
@@ -26,16 +41,36 @@ const groups = '.detail-card, .detail-panel, .detail-section .detail-timeline';
 const pieces = '.detail-section h2, .detail-columns > p, .detail-more h2, .detail-more li, .detail-lead, .detail-quote, .detail-text > :not(h2), .detail-statement > p, .detail-media';
 const rising = [...document.querySelectorAll(`${groups}, ${pieces}`)]
   .filter(item => !item.parentElement.closest(groups));
-for (const item of rising) {
-  // Neighbours in the same row follow one another; a text always follows its heading.
-  const row = item.parentElement.matches('.detail-pair, .gallery-track, .detail-columns, .detail-three, .detail-mosaic, .detail-row');
-  const order = row ? [...item.parentElement.children].indexOf(item) % 4 : Number(item.matches('.detail-text > *, .detail-side > .detail-media'));
-  if (order) item.style.setProperty('--detail-stagger', `${order * 150}ms`);
+const rowGroups = '.detail-pair, .gallery-track, .detail-columns, .detail-three, .detail-mosaic, .detail-row';
+const risingItems = new Set(rising);
+
+function prepareDetailEntrance(item, trigger) {
+  const parent = item.parentElement;
+  const box = item.getBoundingClientRect();
+  const stickyBottom = indexBar.getBoundingClientRect().bottom;
+  const scrollTrack = parent.matches('.gallery-track') ? parent.getBoundingClientRect() : null;
+  const left = Math.max(0, scrollTrack?.left ?? 0);
+  const right = Math.min(innerWidth, scrollTrack?.right ?? innerWidth);
+  if (box.bottom <= Math.min(stickyBottom, innerHeight * .25) || box.right <= left || box.left >= right) return false;
+
+  if (parent.matches(rowGroups)) {
+    let neighbors = 0;
+    for (let sibling = item.previousElementSibling; sibling; sibling = sibling.previousElementSibling) {
+      if (!risingItems.has(sibling) || item.offsetParent !== sibling.offsetParent || Math.abs(item.offsetTop - sibling.offsetTop) > 4) continue;
+      const other = sibling.getBoundingClientRect();
+      if (other.right > left && other.left < right && other.top < trigger && other.bottom > Math.min(stickyBottom, innerHeight * .25)) neighbors++;
+    }
+    if (neighbors) item.style.setProperty('--detail-stagger', `${Math.min(neighbors, 2) * 70}ms`);
+  }
+  return true;
 }
-watchEntrance(rising, 'detail-awaiting', 'detail-revealed', true);
+
+watchEntrance(rising, 'detail-awaiting', 'detail-revealed', true, prepareDetailEntrance);
+for (const track of document.querySelectorAll('.detail-section .gallery-track, .detail-more .gallery-track')) {
+  track.addEventListener('scroll', scheduleProgress, {passive: true});
+}
 
 // Reading down leaves only the page index; scrolling up brings the site menu back.
-const indexBar = document.querySelector('.detail-index');
 let lastY = scrollY;
 function setSiteMenu() {
   const moved = scrollY - lastY;
@@ -71,7 +106,10 @@ if (lightbox?.showModal) {
     opener = link;
     preview.src = link.href;
     preview.alt = link.querySelector('img').alt;
-    caption.textContent = link.closest('figure').querySelector('figcaption').textContent;
+    const sourceCaption = link.closest('figure').querySelector('figcaption');
+    caption.textContent = sourceCaption.querySelector('.detail-concept-use')
+      ? sourceCaption.firstChild.textContent.trim()
+      : sourceCaption.textContent;
     lightbox.showModal();
   });
 

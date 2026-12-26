@@ -168,10 +168,10 @@ if (hero) {
 const scrollEntrances = [];
 let pending = false;
 
-function watchEntrance(elements, waitingClass, playedClass, once = false) {
+function watchEntrance(elements, waitingClass, playedClass, once = false, prepare) {
   for (const element of elements) {
     element.classList.add(waitingClass);
-    scrollEntrances.push({element, waitingClass, playedClass, once});
+    scrollEntrances.push({element, waitingClass, playedClass, once, prepare});
   }
   scheduleProgress();
 }
@@ -183,13 +183,14 @@ function updateEntrances() {
   const atTop = scrollY <= 2;
   const atEnd = scrollY + viewport >= document.documentElement.scrollHeight - 2;
 
-  for (const {element, waitingClass, playedClass, once} of scrollEntrances) {
+  for (const {element, waitingClass, playedClass, once, prepare} of scrollEntrances) {
     const top = element.getBoundingClientRect().top;
     const waiting = element.classList.contains(waitingClass) && !element.classList.contains(playedClass);
     const focused = element.matches(':focus-within');
     const trigger = atEnd ? viewport : viewport * .85;
 
     if (waiting && (top < trigger || focused)) {
+      if (!focused && prepare && !prepare(element, trigger)) continue;
       if (focused && waitingClass === 'reveal') element.classList.add('show-immediately');
       element.classList.add(playedClass);
       if (waitingClass !== 'reveal') element.classList.remove(waitingClass);
