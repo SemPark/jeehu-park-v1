@@ -1,0 +1,49 @@
+name: Deploy student Cloudflare Pages
+'on':
+  push:
+    branches: [main]
+    paths:
+      - '*.html'
+      - '*.css'
+      - '*.js'
+      - 'favicon.ico'
+      - 'assets/**'
+      - '.github/workflows/cloudflare-pages.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: jeehupark-student-pages-production
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Prepare static website
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/jeehu-pages"
+          cp -R assets "$RUNNER_TEMP/jeehu-pages/"
+          find . -maxdepth 1 -type f \( -name '*.html' -o -name '*.css' -o -name '*.js' -o -name 'favicon.ico' \) -exec cp '{}' "$RUNNER_TEMP/jeehu-pages/" \;
+          for page in index pawprint ski cello leadership contact; do
+            test -f "$RUNNER_TEMP/jeehu-pages/$page.html"
+            grep -q 'noindex, nofollow' "$RUNNER_TEMP/jeehu-pages/$page.html"
+          done
+          test -z "$(find "$RUNNER_TEMP/jeehu-pages" -type f -size +25M -print -quit)"
+      - name: Deploy to student's existing Pages project
+        shell: bash
+        env:
+          CLOUDFLARE_ACCOUNT_ID: a693656c37c3c814c08a4e5dc5f058d9
+          CLOUDFLARE_API_TOKEN: ${{ secrets.JEEHU_CLOUDFLARE_PAGES_TOKEN }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN"
+          npx --yes wrangler@4.177.0 pages deploy "$RUNNER_TEMP/jeehu-pages" --project-name=jeehupark-v1 --branch=main --commit-hash="$GITHUB_SHA"
